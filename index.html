@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Live Delivery Tracker Sim</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://unpkg.com" />
+  <style>
+    body { margin: 0; font-family: sans-serif; }
+    #map { height: 85vh; width: 100%; }
+    #controls { padding: 12px; background: #111; color: #fff; display: flex; justify-content: space-between; align-items: center; }
+    button { padding: 8px 16px; font-size: 16px; cursor: pointer; background: #28a745; color: white; border: none; border-radius: 5px; }
+  </style>
+</head>
+<body>
+  <div id="controls">
+    <span id="status">Status: Ready to dispatch</span>
+    <button onclick="startTracking()">Start Simulation</button>
+  </div>
+  <div id="map"></div>
+
+  <script src="https://unpkg.com"></script>
+  <script>
+    // Sample route coordinates (Guwahati)
+    const route = [
+      [26.1445, 91.7362],
+      [26.1500, 91.7450],
+      [26.1580, 91.7550],
+      [26.1650, 91.7680],
+      [26.1730, 91.7800]
+    ];
+
+    const map = L.map('map').setView(route[0], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    // Draw the planned path
+    L.polyline(route, { color: 'blue', weight: 4 }).addTo(map);
+
+    // Create moving marker
+    const marker = L.marker(route[0]).addTo(map).bindPopup("Courier").openPopup();
+
+    let step = 0;
+    let timer = null;
+
+    function startTracking() {
+      if (timer) clearInterval(timer);
+      step = 0;
+      marker.setLatLng(route[0]);
+      document.getElementById('status').innerText = "Status: On the way...";
+
+      timer = setInterval(() => {
+        step++;
+        if (step < route.length) {
+          marker.setLatLng(route[step]);
+          map.panTo(route[step]);
+        } else {
+          clearInterval(timer);
+          document.getElementById('status').innerText = "Status: Arrived at destination!";
+        }
+      }, 1500); // Moves every 1.5 seconds
+    }
+  </script>
+</body>
+</html>
